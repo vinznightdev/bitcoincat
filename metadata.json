@@ -1,0 +1,6 @@
+{
+  "name": "Bitcoin Cat",
+  "description": "Official website for Bitcoin Cat ($BTCAT) featuring Hero, Tokenomics, Dexscreener Chart, and Footer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
