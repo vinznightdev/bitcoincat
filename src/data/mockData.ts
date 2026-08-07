@@ -1,7 +1,7 @@
 import { DistributionItem, CandleData } from '../types';
 
 export const CONTRACT_ADDRESSES = {
-  ROBINHOOD: '0x00000000000',
+  ROBINHOOD: '0x8d075181bbb1455040c558033B62687A35555949',
 };
 
 export const INITIAL_PRICE = 0.008421;

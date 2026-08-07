@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { ExternalLink, Copy, TrendingUp, Sparkles, RefreshCw } from 'lucide-react';
+import React from 'react';
+import { ExternalLink, Copy, TrendingUp, RefreshCw, Flame } from 'lucide-react';
 import { CONTRACT_ADDRESSES } from '../data/mockData';
 import { NetworkOption } from '../types';
+import { useDexscreener } from '../hooks/useDexscreener';
 
 interface DexscreenChartProps {
   onCopy: (text: string, label: string) => void;
@@ -10,11 +11,18 @@ interface DexscreenChartProps {
 }
 
 export const DexscreenChart: React.FC<DexscreenChartProps> = ({ onCopy, network }) => {
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const {
+    priceUsdFormatted,
+    priceChange24h,
+    marketCapFormatted,
+    volume24hFormatted,
+    liquidityUsdFormatted,
+    loading,
+    refetch,
+  } = useDexscreener();
 
-  const handleRefresh = () => {
-    setIsRefreshing(true);
-    setTimeout(() => setIsRefreshing(false), 800);
+  const handleRefresh = async () => {
+    await refetch();
   };
 
   const handleCopyCA = () => {
@@ -22,6 +30,11 @@ export const DexscreenChart: React.FC<DexscreenChartProps> = ({ onCopy, network 
     navigator.clipboard.writeText(address);
     onCopy(address, `${network} Contract Address Copied!`);
   };
+
+  const PAIR_URL = "https://dexscreener.com/robinhood/0x8735d713b8a5bcbca350889265c19d34bcf82959121eec5bdee8e735187d4dc4";
+  const IFRAME_SRC = "https://dexscreener.com/robinhood/0x8735d713b8a5bcbca350889265c19d34bcf82959121eec5bdee8e735187d4dc4?embed=1&loadChartSettings=0&chartLeftToolbar=0&chartTheme=dark&theme=dark&chartStyle=0&chartType=usd&interval=15";
+
+  const isPositive = priceChange24h >= 0;
 
   return (
     <section id="dexscreener" className="py-20 bg-neutral-900 border-t border-amber-500/20 relative overflow-hidden">
@@ -52,12 +65,12 @@ export const DexscreenChart: React.FC<DexscreenChartProps> = ({ onCopy, network 
               onClick={handleRefresh}
               className="px-4 py-2.5 rounded-xl bg-neutral-950 text-amber-300 border border-amber-500/30 text-xs font-mono font-bold hover:border-amber-400 transition-all flex items-center gap-2"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh Chart</span>
             </button>
 
             <a
-              href="https://dexscreener.com/robinhood/0xaadc07c79298c0fc92b3d2fef8324859e62492b7bc058f664227476ab8ff6135"
+              href={PAIR_URL}
               target="_blank"
               rel="noreferrer"
               className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 text-neutral-950 text-xs font-mono font-extrabold shadow-[0_0_15px_rgba(234,179,8,0.3)] hover:shadow-[0_0_25px_rgba(234,179,8,0.6)] transition-all flex items-center gap-1.5"
@@ -76,21 +89,22 @@ export const DexscreenChart: React.FC<DexscreenChartProps> = ({ onCopy, network 
           </div>
           <div>
             <span className="text-neutral-400 uppercase text-[10px]">Price USD:</span>
-            <p className="font-extrabold text-amber-400 text-sm mt-0.5">$0.008421</p>
+            <p className="font-extrabold text-amber-400 text-sm mt-0.5">{priceUsdFormatted}</p>
           </div>
           <div>
             <span className="text-neutral-400 uppercase text-[10px]">24h Change:</span>
-            <p className="font-bold text-emerald-400 text-sm mt-0.5 flex items-center gap-1">
-              <TrendingUp className="w-3.5 h-3.5 inline" /> +48.92%
+            <p className={`font-bold text-sm mt-0.5 flex items-center gap-1 ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+              <TrendingUp className={`w-3.5 h-3.5 inline ${!isPositive ? 'rotate-180' : ''}`} />
+              {isPositive ? '+' : ''}{priceChange24h.toFixed(2)}%
             </p>
           </div>
           <div>
-            <span className="text-neutral-400 uppercase text-[10px]">24h Volume:</span>
-            <p className="font-bold text-neutral-200 text-sm mt-0.5">$8,940,200</p>
+            <span className="text-neutral-400 uppercase text-[10px]">Market Cap / FDV:</span>
+            <p className="font-bold text-amber-300 text-sm mt-0.5">{marketCapFormatted}</p>
           </div>
           <div>
-            <span className="text-neutral-400 uppercase text-[10px]">Liquidity:</span>
-            <p className="font-bold text-neutral-200 text-sm mt-0.5">$2,450,000</p>
+            <span className="text-neutral-400 uppercase text-[10px]">24h Volume:</span>
+            <p className="font-bold text-neutral-200 text-sm mt-0.5">{volume24hFormatted}</p>
           </div>
           <div>
             <span className="text-neutral-400 uppercase text-[10px]">Contract:</span>
@@ -113,7 +127,7 @@ export const DexscreenChart: React.FC<DexscreenChartProps> = ({ onCopy, network 
           `}</style>
           <div id="dexscreener-embed">
             <iframe
-              src="https://dexscreener.com/robinhood/0xaadc07c79298c0fc92b3d2fef8324859e62492b7bc058f664227476ab8ff6135?embed=1&loadChartSettings=0&chartLeftToolbar=0&chartTheme=dark&theme=dark&chartStyle=0&chartType=usd&interval=15"
+              src={IFRAME_SRC}
               title="Bitcoin Cat Dexscreener Live Chart"
             ></iframe>
           </div>
@@ -123,11 +137,14 @@ export const DexscreenChart: React.FC<DexscreenChartProps> = ({ onCopy, network 
         <div className="mt-4 p-4 rounded-2xl bg-neutral-950/80 border border-amber-500/20 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-neutral-400">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-            <span className="text-emerald-300 font-bold">Bitcoin Cat Live Market Stream Connected</span>
+            <span className="text-emerald-300 font-bold">Bitcoin Cat Dexscreener API Connected</span>
           </div>
           <div className="flex items-center gap-4 text-amber-300/80">
-            <span>Pairs Loaded: $BTCAT/Robinhood Chain</span>
-            <span className="hidden md:inline">100% LP Burned</span>
+            <span>Market Cap: {marketCapFormatted}</span>
+            <span>Liquidity: {liquidityUsdFormatted}</span>
+            <span className="hidden md:inline flex items-center gap-1">
+              <Flame className="w-3 h-3 text-amber-400 inline" /> 100% LP Burned
+            </span>
           </div>
         </div>
 

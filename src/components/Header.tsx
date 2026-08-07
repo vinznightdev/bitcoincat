@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Copy, Menu, X, Coins, TrendingUp, Flame, Send, Twitter } from 'lucide-react';
 import { CONTRACT_ADDRESSES } from '../data/mockData';
 import { NetworkOption } from '../types';
+import { useDexscreener } from '../hooks/useDexscreener';
 
 interface HeaderProps {
   onCopy: (text: string, label: string) => void;
@@ -13,6 +14,8 @@ import mascotImg from '../assets/images/gold_coin_mascot_1786080010352.jpg';
 
 export const Header: React.FC<HeaderProps> = ({ onCopy, network, setNetwork }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { priceUsdFormatted, priceChange24h, marketCapFormatted } = useDexscreener();
+  const isPositive = priceChange24h >= 0;
 
   const handleCopyCA = () => {
     const address = CONTRACT_ADDRESSES[network];
@@ -39,12 +42,12 @@ export const Header: React.FC<HeaderProps> = ({ onCopy, network, setNetwork }) =
               BITCOIN CAT TICKER
             </span>
             <span className="text-neutral-400">|</span>
-            <span>$BTCAT: <strong className="text-amber-300">$0.008421</strong></span>
-            <span className="text-emerald-400 font-semibold flex items-center gap-0.5">
-              <TrendingUp className="w-3 h-3 inline" /> +48.92% 24h
+            <span>$BTCAT: <strong className="text-amber-300">{priceUsdFormatted}</strong></span>
+            <span className={`${isPositive ? 'text-emerald-400' : 'text-red-400'} font-semibold flex items-center gap-0.5`}>
+              <TrendingUp className={`w-3 h-3 inline ${!isPositive ? 'rotate-180' : ''}`} /> {isPositive ? '+' : ''}{priceChange24h.toFixed(2)}% 24h
             </span>
             <span className="text-neutral-400">|</span>
-            <span>MCAP: <strong className="text-amber-300">$84.21M</strong></span>
+            <span>MCAP: <strong className="text-amber-300">{marketCapFormatted}</strong></span>
             <span className="text-neutral-400">|</span>
             <span>BITCOIN CAT COINS: <strong className="text-amber-300">1,000,000,000 ₿</strong></span>
             <span className="text-neutral-400">|</span>
